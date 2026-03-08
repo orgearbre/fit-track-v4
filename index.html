@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#4ECDC4" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#0F1117" media="(prefers-color-scheme: dark)"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="FeedTrack"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="application-name" content="FeedTrack"/>
+  <meta name="msapplication-TileColor" content="#4ECDC4"/>
+  <meta name="msapplication-TileImage" content="icons/icon-192.png"/>
+
+  <!-- SEO -->
+  <meta name="description" content="Suivi calories, poids, sport, sessions EVA et cigarettes. App mobile installable."/>
+  <meta name="keywords" content="fitness, calories, poids, sport, tracker, santé"/>
+  <meta name="author" content="FeedTrack"/>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="FeedTrack"/>
+  <meta property="og:description" content="Ton tracker de santé personnel — calories, sport, poids"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:image" content="icons/icon-512.png"/>
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json"/>
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png"/>
+  <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+  
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png"/>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css"/>
+
+  <title>FeedTrack</title>
+</head>
+<body>
+
+
+
+
+<!-- SPLASH SCREEN -->
+<div id="splash-screen" style="position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;">
+  <div id="splash-logo" style="animation:splashPulse 1.2s ease-in-out infinite alternate;">
+    <svg viewBox="0 0 200 200" width="140" height="140" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="100,8 196,182 4,182" fill="none" stroke="white" stroke-width="10" stroke-linejoin="round"/>
+      <polygon points="100,38 174,172 26,172" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+      <g fill="white">
+        <ellipse cx="100" cy="82" rx="9" ry="10"/>
+        <rect x="83" y="75" width="34" height="4" rx="2"/>
+        <rect x="88" y="62" width="24" height="15" rx="3"/>
+        <path d="M88,92 L82,150 L92,150 L96,120 L104,120 L108,150 L118,150 L112,92 Z"/>
+        <path d="M88,92 L76,145 L83,147 L90,105 Z"/>
+        <path d="M112,92 L124,145 L117,147 L110,105 Z"/>
+        <path d="M88,95 L74,118 L79,120 L91,100 Z"/>
+        <path d="M112,95 L126,118 L121,120 L109,100 Z"/>
+        <rect x="88" y="148" width="10" height="22" rx="3"/>
+        <rect x="102" y="148" width="10" height="22" rx="3"/>
+        <rect x="86" y="166" width="14" height="6" rx="2"/>
+        <rect x="100" y="166" width="14" height="6" rx="2"/>
+      </g>
+    </svg>
+  </div>
+  <div style="color:#fff;font-size:22px;font-weight:900;letter-spacing:4px;font-family:system-ui,sans-serif;">FEEDTRACK</div>
+  <div style="color:rgba(255,255,255,0.4);font-size:12px;letter-spacing:2px;">TON TRACKER SANTÉ</div>
+</div>
+<style>
+@keyframes splashPulse{from{opacity:0.6;transform:scale(0.95);}to{opacity:1;transform:scale(1.05);}}
+#splash-screen.fade-out{animation:splashFade 0.6s ease forwards;}
+@keyframes splashFade{to{opacity:0;pointer-events:none;}}
+</style>
+
+<div id="app">
+  <!-- THEME SWEEP OVERLAY -->
+  <div id="theme-sweep"><div class="sweep-curtain" id="sweep-curtain"></div></div>
+  <!-- STATUS BAR -->
+  <div id="status-bar">
+    <span class="status-time" id="clock">9:41</span>
+    <div class="status-right">
+      <span class="saving-dot" id="saving-dot" style="display:none"></span>
+      <span class="status-icons">●●● 🔋</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ════ HOME PAGE ════ -->
+    <div class="page active" id="page-home">
+      <div style="padding:8px 0 16px;">
+        <span class="greet-small" id="greeting-text">Bonjour 👋</span>
+        <h1 class="page-title" id="greeting-name">Chargement...</h1>
+      </div>
+
+      <!-- Calorie Hero Card -->
+      <div class="card" id="home-cal-card" style="border-color:#C8EDD9;">
+        <div class="hero-top">
+          <div>
+            <div class="hero-num" id="home-cal-num" style="color:var(--green)">0</div>
+            <div class="hero-sub">kcal consommées</div>
+          </div>
+          <div style="text-align:right">
+            <div class="hero-num" id="home-remain-num">2 200</div>
+            <div class="hero-sub" id="home-remain-label">kcal restantes</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="home-cal-bar" style="width:0%;background:var(--green)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;align-items:center">
+          <span id="home-status-text" style="font-size:11px;font-weight:700;color:var(--green)">🟢 Dans l'objectif</span>
+          <span style="font-size:11px;color:var(--text3)" id="home-goal-label">/ 2 200 kcal</span>
+        </div>
+      </div>
+
+      <!-- Pills -->
+      <div class="pills-row" id="home-pills">
+        <div class="pill"><div class="pill-val" id="pill-meals">0</div><div class="pill-label">Repas</div></div>
+        <div class="pill"><div class="pill-val" id="pill-sport">0/5</div><div class="pill-label">Sport</div></div>
+        <div class="pill"><div class="pill-val" id="pill-weight">—</div><div class="pill-label">Poids</div></div>
+        <div class="pill" id="pill-smoke-wrap" style="display:none"><div class="pill-val" id="pill-smoke">0</div><div class="pill-label">🚬</div></div>
+      </div>
+
+      <!-- Validated Banner -->
+      <div class="validated-banner" id="validated-banner" style="display:none">
+        <span style="font-size:20px">✅</span>
+        <div>
+          <div class="validated-text">Journée validée !</div>
+          <div style="font-size:11px;color:var(--text3)">Tout est sauvegardé automatiquement</div>
+        </div>
+      </div>
+
+      <!-- Save & Validate buttons -->
+      <button class="save-day-btn" id="validate-btn" onclick="validateDay()">✅ Valider & Sauvegarder la journée</button>
+
+      <!-- Quick access -->
+      <div class="section-label">Accès rapide</div>
+      <div class="quick-grid">
+        <button class="quick-btn" onclick="navigate('meals')"><span class="quick-icon">🍽️</span><span class="quick-text">Repas</span></button>
+        <button class="quick-btn" onclick="navigate('workout')"><span class="quick-icon">💪</span><span class="quick-text">Sport</span></button>
+        <button class="quick-btn" onclick="navigate('stats')"><span class="quick-icon">📊</span><span class="quick-text">Suivi</span></button>
+        <button class="quick-btn" onclick="navigate('history')"><span class="quick-icon">📅</span><span class="quick-text">Historique</span></button>
+        <button class="quick-btn" id="quick-eva" onclick="navigate('eva')"><span class="quick-icon">🎯</span><span class="quick-text">EVA</span></button>
+        <button class="quick-btn" id="quick-smoke" onclick="navigate('smoke')" style="display:none"><span class="quick-icon">🚬</span><span class="quick-text">Cigarettes</span></button>
+      </div>
+    </div>
+
+    <!-- ════ MEALS PAGE ════ -->
+    <div class="page" id="page-meals">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigate('home')">←</button>
+        <h1 class="page-title">Repas</h1>
+      </div>
+
+      <!-- Total banner -->
+      <div class="card" id="meals-total-card" style="padding:14px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;color:var(--text3)">Total journalier</span>
+          <span style="font-size:20px;font-weight:700;color:var(--green)" id="meals-total-num">0 <span style="font-size:12px;color:var(--text3);font-weight:400">kcal</span></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="meals-cal-bar" style="width:0%;background:var(--green)"></div>
+        </div>
+        <div style="font-size:11px;color:var(--green);font-weight:700;margin-top:6px" id="meals-status">✅ 2 200 kcal restantes</div>
+      </div>
+
+      <!-- Meal categories -->
+      <div id="meal-categories"></div>
+    </div>
+
+    <!-- ════ WORKOUT PAGE ════ -->
+    <div class="page" id="page-workout">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigate('home')">←</button>
+        <h1 class="page-title">Entraînement</h1>
+      </div>
+
+      <div class="card" style="padding:14px 18px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-size:13px;color:var(--text3)">Exercices complétés</span>
+          <span style="font-size:17px;font-weight:700;color:var(--accent)" id="workout-progress-text">0/5</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="workout-bar" style="width:0%;background:var(--accent)"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;">
+        <div class="section-label" style="margin:0">Mes exercices</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-chip" style="background:var(--card2);color:var(--text2)" onclick="openManageCategories()">📂 Catégories</button>
+          <button class="btn-chip" onclick="openAddExercise()">+ Exercice</button>
+        </div>
+      </div>
+
+      <div id="exercise-list"></div>
+
+      <div class="section-label">Notes de séance</div>
+      <textarea id="workout-note" placeholder="Ressenti, observations..." style="width:100%;min-height:80px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;font-size:13px;color:var(--text);box-shadow:var(--shadow);transition:background 0.3s,border-color 0.3s,color 0.3s;" oninput="saveData()"></textarea>
+    </div>
+
+    <!-- ════ STATS PAGE ════ -->
+    <div class="page" id="page-stats">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigate('home')">←</button>
+        <h1 class="page-title">Suivi</h1>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchStatsTab('calories',this)">🔥 Calories</button>
+        <button class="tab-btn" onclick="switchStatsTab('weight',this)">⚖️ Poids</button>
+        <button class="tab-btn" id="tab-smoke-btn" onclick="switchStatsTab('smoke',this)">🚬 Clopes</button>
+      </div>
+
+      <div id="stats-calories">
+        <div class="pills-row" id="stats-cal-pills"></div>
+        <div class="chart-card" id="cal-chart-card">
+          <div class="chart-title">14 derniers jours</div>
+          <div id="cal-chart-container"></div>
+          <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+            <span style="font-size:10px;color:var(--green);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span>Dans l'objectif</span>
+            <span style="font-size:10px;color:var(--red);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block"></span>Dépassé</span>
+          </div>
+        </div>
+        <div class="section-label">Récent</div>
+        <div id="stats-cal-list"></div>
+      </div>
+
+      <div id="stats-weight" style="display:none">
+        <div class="pills-row" id="stats-w-pills"></div>
+        <div class="chart-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <span class="chart-title" style="margin:0">Évolution du poids</span>
+            <button class="btn-chip" onclick="openAddWeight()">+ Peser</button>
+          </div>
+          <div id="weight-chart-container"></div>
+        </div>
+        <div class="section-label">Historique</div>
+        <div id="stats-w-list"></div>
+      </div>
+
+      <div id="stats-smoke" style="display:none">
+        <div class="pills-row" id="stats-smoke-pills"></div>
+        <div class="chart-card">
+          <div class="chart-title">14 derniers jours</div>
+          <div id="stats-smoke-chart"></div>
+          <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+            <span style="font-size:10px;color:var(--orange);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:4px;background:var(--orange);display:inline-block"></span>Avec tabac</span>
+            <span style="font-size:10px;color:var(--green);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:4px;background:var(--green);display:inline-block"></span>Jour sans tabac ✓</span>
+          </div>
+        </div>
+        <div class="section-label">7 derniers jours</div>
+        <div id="stats-smoke-list"></div>
+      </div>
+    </div>
+
+    <!-- ════ HISTORY PAGE ════ -->
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigate('home')">←</button>
+        <h1 class="page-title">Historique</h1>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchHistTab('weekly',this)">📅 Semaine</button>
+        <button class="tab-btn" onclick="switchHistTab('daily',this)">📋 Quotidien</button>
+      </div>
+
+      <div id="history-weekly"></div>
+      <div id="history-daily" style="display:none"></div>
+    </div>
+
+    <!-- ════ EVA PAGE ════ -->
+    <div class="page" id="page-eva">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigate('home')">←</button>
+        <h1 class="page-title">Sessions EVA</h1>
+      </div>
+
+      <div class="eva-card">
+        <div style="font-size:13px;color:var(--text3)">Sessions aujourd'hui</div>
+        <div class="eva-big" id="eva-today-count">0</div>
+        <div class="eva-label">sessions complétées</div>
+        <div class="counter-row">
+          <button class="counter-btn minus" onclick="changeEva(-1)">−</button>
+          <div class="counter-val" id="eva-counter">0</div>
+          <button class="counter-btn plus" onclick="changeEva(1)">+</button>
+        </div>
+      </div>
+
+      <!-- Résumé semaine dépliant -->
+      <button class="history-exo-toggle" onclick="toggleEvaWeek()" style="width:100%;margin-bottom:10px">
+        <span>📅 Résumé de la semaine — <span id="eva-week-total">0 sessions</span></span>
+        <span id="eva-week-arrow">▼</span>
+      </button>
+      <div id="eva-week-detail" style="display:none">
+        <div class="card" style="padding:14px 18px;margin-bottom:10px">
+          <div id="eva-week-dots" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+          <div id="eva-week-days"></div>
+        </div>
+      </div>
+
+      <div class="section-label">Historique (7 jours)</div>
+      <div id="eva-history-list"></div>
+
+      <div class="section-label">Graphique — 14 jours</div>
+      <div class="chart-card">
+        <div class="chart-title">Sessions EVA par jour</div>
+        <div id="eva-chart-container"></div>
+      </div>
+    </div>
+
+    <!-- ════ SMOKE PAGE ════ -->
+    <div class="page" id="page-smoke">
+      <div class="page-header">
+        <button class="back-btn" onclick="navigate('home')">←</button>
+        <h1 class="page-title">Cigarettes</h1>
+      </div>
+
+      <div class="smoke-card">
+        <div style="font-size:13px;color:var(--text3)">Aujourd'hui</div>
+        <div class="counter-row" style="margin-top:14px">
+          <button class="counter-btn minus" onclick="changeSmoke(-1)">−</button>
+          <div class="counter-val" id="smoke-counter">0</div>
+          <button class="counter-btn plus" onclick="changeSmoke(1)">+</button>
+        </div>
+        <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--text3)" id="smoke-message">Bonne journée sans tabac 💚</div>
+      </div>
+
+      <div class="pills-row" id="smoke-pills"></div>
+
+      <div class="section-label">Graphique — 14 jours</div>
+      <div class="chart-card">
+        <div class="chart-title">Cigarettes fumées par jour</div>
+        <div id="smoke-chart-container"></div>
+        <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+          <span style="font-size:10px;color:var(--orange);display:flex;align-items:center;gap:4px">
+            <span style="width:8px;height:8px;border-radius:4px;background:var(--orange);display:inline-block"></span>Avec tabac
+          </span>
+          <span style="font-size:10px;color:var(--green);display:flex;align-items:center;gap:4px">
+            <span style="width:8px;height:8px;border-radius:4px;background:var(--green);display:inline-block"></span>Jour sans tabac ✓
+          </span>
+        </div>
+      </div>
+
+      <div class="section-label">7 derniers jours</div>
+      <div id="smoke-history-list"></div>
+    </div>
+
+    <!-- ════ SETTINGS PAGE ════ -->
+    <div class="page" id="page-settings">
+      <div style="padding:8px 0 16px">
+        <h1 class="page-title">Paramètres</h1>
+      </div>
+
+      <!-- Profile -->
+      <div class="section-label">Profil</div>
+      <div class="card-sm">
+        <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Prénom</div>
+        <input class="setting-input" id="setting-name" placeholder="Ton prénom" oninput="saveSettings()" />
+      </div>
+
+      <div class="section-label">Objectif</div>
+      <div class="card-sm">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px">Objectif calorique (kcal/jour)</div>
+          <span style="font-size:11px;color:var(--accent);font-weight:600" id="goal-display"></span>
+        </div>
+        <input class="setting-input" id="setting-goal" type="number" placeholder="2200" oninput="saveSettings()" />
+      </div>
+
+      <!-- Apparence -->
+      <div class="section-label">Apparence</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">🌙 Thème sombre</div>
+          <div class="setting-desc">Basculer entre clair et sombre</div>
+        </div>
+        <button class="toggle" id="toggle-dark" onclick="toggleDarkMode(this)"></button>
+      </div>
+
+      <!-- Fonctionnalités -->
+      <div class="section-label">Fonctionnalités</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">🚬 Mode fumeur</div>
+          <div class="setting-desc">Activer le suivi des cigarettes</div>
+        </div>
+        <button class="toggle" id="toggle-smoke" onclick="toggleSmoke(this)"></button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-label">🎯 Sessions EVA</div>
+          <div class="setting-desc">Suivi des sessions quotidiennes</div>
+        </div>
+        <button class="toggle" id="toggle-eva" onclick="toggleEva(this)"></button>
+      </div>
+
+      <!-- Données -->
+      <div class="section-label">Données</div>
+      <div class="card-sm" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="setting-label">Sauvegarde auto</div>
+          <div class="setting-desc">Active — toutes les modifications sont sauvegardées</div>
+        </div>
+        <span class="saving-dot" style="display:inline-block"></span>
+      </div>
+
+      <!-- Export / Import / Edit -->
+      <div class="section-label" style="margin-top:20px">Données</div>
+      <div class="card" style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;font-weight:600">📤 Exporter</div>
+            <div style="font-size:12px;color:var(--text3)">Sauvegarder toutes tes données</div>
+          </div>
+          <button class="btn-chip" onclick="exportData()">Exporter</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;font-weight:600">📥 Importer</div>
+            <div style="font-size:12px;color:var(--text3)">Restaurer un fichier de sauvegarde</div>
+          </div>
+          <button class="btn-chip" onclick="importData()" style="background:var(--card2);color:var(--text2)">Importer</button>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:14px;font-weight:600">✏️ Modifier un jour</div>
+            <div style="font-size:12px;color:var(--text3)">Corriger les données d'un jour passé</div>
+          </div>
+          <button class="btn-chip" onclick="openEditDay()" style="background:var(--card2);color:var(--text2)">Modifier</button>
+        </div>
+      </div>
+
+      <div style="height:20px"></div>
+      <div style="text-align:center;font-size:11px;color:var(--text3)">FeedTrack v2.1 · Stockage persistant ✅</div>
+      <div style="text-align:center;margin-top:10px;padding-bottom:8px">
+        <span style="font-size:13px;color:var(--text3);letter-spacing:1px">Orge </span><svg width="18" height="18" viewBox="0 0 18 18" style="vertical-align:middle;display:inline-block"><polygon points="9,1 11.2,6.3 17,6.9 12.8,10.7 14.1,16.5 9,13.4 3.9,16.5 5.2,10.7 1,6.9 6.8,6.3" fill="#FFD700" stroke="#E6B800" stroke-width="0.8"/></svg>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- BOTTOM NAV -->
+  <nav id="nav">
+    <button class="nav-btn active" onclick="navigate('home')" data-page="home">
+      <span class="nav-icon">⊙</span>
+      <span class="nav-label">Accueil</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('meals')" data-page="meals">
+      <span class="nav-icon">🍽️</span>
+      <span class="nav-label">Repas</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('workout')" data-page="workout">
+      <span class="nav-icon">💪</span>
+      <span class="nav-label">Sport</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('stats')" data-page="stats">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Suivi</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('history')" data-page="history">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Historique</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('settings')" data-page="settings">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Réglages</span>
+    </button>
+  </nav>
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+  MODALS
+══════════════════════════════════════════════ -->
+
+<!-- Add Meal Modal -->
+<div class="modal-overlay" id="modal-meal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="modal-title" id="modal-meal-title" style="margin:0">Ajouter un aliment</div>
+      <button id="modal-meal-delete" onclick="deleteMealFromModal()" style="display:none;background:var(--red-light);border:none;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--red);cursor:pointer;">🗑 Supprimer</button>
+    </div>
+    <input class="modal-input" id="meal-name-input" placeholder="Nom de l'aliment" type="text"/>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;padding-left:2px">Calories</div>
+        <input class="modal-input" id="meal-cal-input" placeholder="kcal" type="number" style="margin-bottom:0;text-align:center"/>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;padding-left:2px">Quantité</div>
+        <input class="modal-input" id="meal-qty-input" placeholder="1" type="number" value="1" style="margin-bottom:0;text-align:center"/>
+      </div>
+    </div>
+    <button class="btn-primary" id="modal-meal-btn" onclick="saveMealItem()" style="margin-top:14px">Ajouter</button>
+  </div>
+</div>
+
+<!-- Add Exercise Modal -->
+<div class="modal-overlay" id="modal-exercise">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nouvel exercice 💪</div>
+    <input class="modal-input" id="ex-name-input" placeholder="Nom de l'exercice" type="text"/>
+    <!-- Catégorie -->
+    <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;padding-left:2px;margin-bottom:6px">Catégorie</div>
+    <select class="modal-input" id="ex-category-select" style="margin-bottom:12px;appearance:none;cursor:pointer"></select>
+    <div class="input-group">
+      <div class="input-col">
+        <div class="input-col-label">Séries</div>
+        <input class="modal-input" id="ex-sets-input" type="number" value="3" min="1"/>
+      </div>
+      <div class="input-col">
+        <div class="input-col-label">Répétitions</div>
+        <input class="modal-input" id="ex-reps-input" type="number" value="10" min="1"/>
+      </div>
+      <div class="input-col">
+        <div class="input-col-label">Poids (kg)</div>
+        <input class="modal-input" id="ex-weight-input" type="number" value="20" min="0"/>
+      </div>
+    </div>
+    <!-- Schema upload -->
+    <div class="section-label" style="margin-top:4px">Schéma explicatif (optionnel)</div>
+    <div class="upload-area" onclick="document.getElementById('schema-file').click()">
+      <div style="font-size:28px;margin-bottom:6px">🖼️</div>
+      <div class="upload-area-text">Appuie pour ajouter une image<br/><span style="font-size:10px;opacity:0.6">JPG, PNG — visible dans l'exercice</span></div>
+    </div>
+    <input type="file" id="schema-file" accept="image/*" style="display:none" onchange="previewSchema(this)"/>
+    <div id="schema-preview-wrap" style="display:none">
+      <img id="schema-preview-img" style="width:100%;border-radius:14px;max-height:160px;object-fit:cover;margin-bottom:12px;"/>
+      <button style="font-size:11px;color:var(--text3);background:none;border:none;margin-bottom:12px;" onclick="clearSchema()">✕ Supprimer l'image</button>
+    </div>
+    <button class="btn-primary" onclick="addExercise()">Ajouter l'exercice</button>
+  </div>
+</div>
+
+<!-- Schema Viewer Modal -->
+<div class="modal-overlay" id="modal-schema">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-schema-title">Schéma de l'exercice</div>
+    <img id="modal-schema-img" style="width:100%;border-radius:14px;max-height:260px;object-fit:contain;background:var(--card2);" />
+    <div style="margin-top:14px;font-size:13px;color:var(--text3)" id="modal-schema-desc"></div>
+    <button class="btn-primary" style="margin-top:16px" onclick="closeModal('modal-schema')">Fermer</button>
+  </div>
+</div>
+
+<!-- Add Weight Modal -->
+<div class="modal-overlay" id="modal-weight">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Mon poids aujourd'hui ⚖️</div>
+    <input class="modal-input" id="weight-input" placeholder="Ex: 77.5" type="number" step="0.1"/>
+    <button class="btn-primary" onclick="saveWeight()">Enregistrer</button>
+  </div>
+</div>
+
+<!-- Confirm Delete Exercise Modal -->
+<div class="modal-overlay" id="modal-confirm-delete">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="text-align:center">Supprimer l'exercice ?</div>
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:40px;margin-bottom:10px">🗑️</div>
+      <div style="font-size:15px;font-weight:600;color:var(--text)" id="confirm-delete-name"></div>
+      <div style="font-size:13px;color:var(--text3);margin-top:6px">Cette action est irréversible.</div>
+    </div>
+    <button class="btn-primary" style="background:var(--red);margin-bottom:10px" onclick="doDeleteExercise()">Oui, supprimer</button>
+    <button class="btn-outline" onclick="cancelDeleteExercise()">Annuler</button>
+  </div>
+</div>
+
+<!-- Manage Categories Modal -->
+<div class="modal-overlay" id="modal-categories">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="modal-title" style="margin:0">Catégories</div>
+      <button class="btn-chip" onclick="openAddCategory()">+ Ajouter</button>
+    </div>
+    <div id="cat-list"></div>
+    <button class="btn-primary" style="margin-top:14px" onclick="closeModal('modal-categories')">Fermer</button>
+  </div>
+</div>
+
+<!-- Edit / Add Category Modal -->
+<div class="modal-overlay" id="modal-edit-cat">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-edit-cat-title">Modifier</div>
+    <input type="hidden" id="edit-cat-id"/>
+    <div style="display:flex;gap:10px">
+      <input class="modal-input" id="edit-cat-emoji" placeholder="Emoji 💪" style="width:80px;text-align:center;font-size:22px"/>
+      <input class="modal-input" id="edit-cat-label" placeholder="Nom (ex: Pecs)" style="flex:1"/>
+    </div>
+    <button class="btn-primary" onclick="saveCategory()">Enregistrer</button>
+  </div>
+</div>
+
+<!-- Main Script -->
+
+<!-- ═══ MODAL EDIT DAY ═══ -->
+<div class="modal-overlay" id="modal-edit-day">
+  <div class="modal-sheet" style="max-height:85vh;overflow-y:auto">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✏️ Modifier un jour</div>
+
+    <div style="margin-bottom:12px">
+      <label style="font-size:12px;color:var(--text3);font-weight:600">Sélectionner le jour</label>
+      <select class="modal-input" id="edit-day-select" onchange="loadDayForEdit()" style="margin-top:6px"></select>
+    </div>
+
+    <div id="edit-day-fields" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <div>
+          <label style="font-size:11px;color:var(--text3);font-weight:600">🔥 Calories</label>
+          <input class="modal-input" id="edit-day-cal" type="number" placeholder="0" style="margin-top:4px"/>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text3);font-weight:600">⚖️ Poids (kg)</label>
+          <input class="modal-input" id="edit-day-weight" type="number" step="0.1" placeholder="—" style="margin-top:4px"/>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text3);font-weight:600">💪 Sport (séances faites)</label>
+          <input class="modal-input" id="edit-day-workout" type="number" placeholder="0" style="margin-top:4px"/>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--text3);font-weight:600">🎯 EVA sessions</label>
+          <input class="modal-input" id="edit-day-eva" type="number" placeholder="0" style="margin-top:4px"/>
+        </div>
+        <div id="edit-day-smoke-row">
+          <label style="font-size:11px;color:var(--text3);font-weight:600">🚬 Cigarettes</label>
+          <input class="modal-input" id="edit-day-smoke" type="number" placeholder="0" style="margin-top:4px"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveDayEdit()">💾 Enregistrer</button>
+    </div>
+    <div id="edit-day-empty" style="text-align:center;color:var(--text3);font-size:13px;padding:20px 0;display:none">
+      Aucune donnée pour ce jour
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+<!-- Service Worker Registration -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(reg => {
+        console.log('[FeedTrack] Service Worker registered ✓', reg.scope);
+
+        // Check for updates every 60s
+        setInterval(() => reg.update(), 60000);
+
+        reg.addEventListener('updatefound', () => {
+          const newSW = reg.installing;
+          newSW.addEventListener('statechange', () => {
+            if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+              // New version available — show toast
+              if (typeof showToast === 'function') {
+                showToast('🔄 Mise à jour disponible — rechargez');
+              }
+            }
+          });
+        });
+      })
+      .catch(err => console.error('[FeedTrack] SW registration failed:', err));
+  });
+
+  // Reload when new SW takes control
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    window.location.reload();
+  });
+}
+
+// Handle iOS standalone mode
+if (window.navigator.standalone === true) {
+  document.documentElement.classList.add('standalone');
+}
+</script>
+
+</body>
+</html>
